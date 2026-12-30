@@ -75,7 +75,7 @@ func _build_city() -> void:
 	for i in range(14):
 		var z := -42.0 + i * 6.2
 		for side in [-1.0, 1.0]:
-			var x := side * 12.2
+			var x: float = side * 12.2
 			_box(self, Vector3(x, 1.1, z), Vector3(0.45, 2.2, 0.45), Color(0.35, 0.22, 0.12))
 			_box(self, Vector3(x, 3.0, z), Vector3(2.1, 2.0, 2.1), Color(0.12, 0.48, 0.24))
 
@@ -90,7 +90,7 @@ func _build_amusement_park() -> void:
 	_box(self, Vector3(42, 5.2, 8), Vector3(1.2, 10, 1.2), Color(0.35, 0.38, 0.45))
 	for i in range(16):
 		var x := 24.0 + i * 2.0
-		var y := 5.0 + abs(sin(i * 0.55)) * 5.0
+		var y: float = 5.0 + abs(sin(float(i) * 0.55)) * 5.0
 		_box(self, Vector3(x, y, 24), Vector3(2.2, 0.45, 1.0), Color(0.92, 0.22, 0.3))
 		_box(self, Vector3(x, y / 2.0, 24), Vector3(0.35, y, 0.35), Color(0.28, 0.3, 0.36))
 	_box(self, Vector3(38, 5, -17), Vector3(22, 5, 1), Color(0.18, 0.32, 0.62))
