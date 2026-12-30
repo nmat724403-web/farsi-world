@@ -1,0 +1,29 @@
+name: FARSI WORLD Build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare output folder
+        run: mkdir -p build
+      - name: Import and validate project
+        run: godot --headless --editor --path farsi_world --quit
+      - name: Export Windows
+        run: godot --headless --path farsi_world --export-release "Windows Desktop" ../build/FARSI_WORLD.exe
+      - name: Export Android
+        run: godot --headless --path farsi_world --export-debug "Android" ../build/FARSI_WORLD.apk
+      - name: Upload builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: FARSI-WORLD-0.1-builds
+          path: build/*
+          if-no-files-found: error
