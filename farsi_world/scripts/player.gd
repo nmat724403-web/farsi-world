@@ -16,8 +16,43 @@ func _ready() -> void:
 	camera.rotation_degrees.x = -12
 	camera.current = true
 	camera_pivot.add_child(camera)
-	if not OS.has_feature("mobile"):
+	if OS.has_feature("mobile"):
+		_build_mobile_controls()
+	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _build_mobile_controls() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(root)
+
+	_add_touch_button(root, "◀", "move_left", Vector2(24, -112), Vector2(82, -30), Vector2(0, 1), Vector2(0, 1))
+	_add_touch_button(root, "▶", "move_right", Vector2(190, -112), Vector2(248, -30), Vector2(0, 1), Vector2(0, 1))
+	_add_touch_button(root, "▲", "move_forward", Vector2(106, -194), Vector2(164, -112), Vector2(0, 1), Vector2(0, 1))
+	_add_touch_button(root, "▼", "move_back", Vector2(106, -112), Vector2(164, -30), Vector2(0, 1), Vector2(0, 1))
+	_add_touch_button(root, "پرش", "jump", Vector2(-132, -112), Vector2(-24, -30), Vector2(1, 1), Vector2(1, 1))
+
+func _add_touch_button(parent: Control, caption: String, action: String, top_left: Vector2, bottom_right: Vector2, anchor_a: Vector2, anchor_b: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.anchor_left = anchor_a.x
+	button.anchor_top = anchor_a.y
+	button.anchor_right = anchor_b.x
+	button.anchor_bottom = anchor_b.y
+	button.offset_left = top_left.x
+	button.offset_top = top_left.y
+	button.offset_right = bottom_right.x
+	button.offset_bottom = bottom_right.y
+	button.add_theme_font_size_override("font_size", 24)
+	button.modulate = Color(1, 1, 1, 0.82)
+	parent.add_child(button)
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
 
 func _build_avatar() -> void:
 	add_child(_cube(Vector3(0, 1.35, 0), Vector3(0.9, 1.15, 0.48), Color(0.12, 0.48, 0.95)))
