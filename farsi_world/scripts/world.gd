@@ -2,6 +2,9 @@ extends Node3D
 
 var player: CharacterBody3D
 var status_label: Label
+var lobby_layer: CanvasLayer
+var selected_server := "شهر رنگین"
+var server_label: Label
 
 func _ready() -> void:
 	_build_environment()
@@ -108,13 +111,14 @@ func _spawn_player() -> void:
 	shape.position.y = 1.35
 	player.add_child(shape)
 	add_child(player)
+	player.set_physics_process(false)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 18)
-	panel.custom_minimum_size = Vector2(280, 90)
+	panel.custom_minimum_size = Vector2(320, 100)
 	layer.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
@@ -131,3 +135,81 @@ func _build_hud() -> void:
 	hint.text = "برای چرخاندن دوربین، ماوس را حرکت بده."
 	hint.add_theme_color_override("font_color", Color(0.2, 0.25, 0.3))
 	box.add_child(hint)
+	_build_lobby()
+
+func _build_lobby() -> void:
+	lobby_layer = CanvasLayer.new()
+	lobby_layer.layer = 10
+	add_child(lobby_layer)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.025, 0.055, 0.10, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lobby_layer.add_child(shade)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lobby_layer.add_child(center)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(520, 480)
+	center.add_child(card)
+
+	var content_box := VBoxContainer.new()
+	content_box.add_theme_constant_override("separation", 14)
+	card.add_child(content_box)
+
+	var heading := Label.new()
+	heading.text = "به دنیای فارسی خوش آمدی!"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	heading.add_theme_color_override("font_color", Color(0.08, 0.20, 0.36))
+	content_box.add_child(heading)
+
+	var subtitle := Label.new()
+	subtitle.text = "یک سرور را انتخاب کن و وارد بازی شو"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 18)
+	content_box.add_child(subtitle)
+
+	server_label = Label.new()
+	server_label.text = "سرور انتخاب‌شده: " + selected_server
+	server_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	server_label.add_theme_font_size_override("font_size", 20)
+	content_box.add_child(server_label)
+
+	_add_server_button(content_box, "🌈  شهر رنگین  |  ۱۲ از ۲۰ بازیکن", "شهر رنگین")
+	_add_server_button(content_box, "🎡  شهربازی  |  ۸ از ۲۰ بازیکن", "شهربازی")
+	_add_server_button(content_box, "🏙️  میدان دوستی  |  ۵ از ۲۰ بازیکن", "میدان دوستی")
+
+	var note := Label.new()
+	note.text = "توجه: این فهرست در نسخه آزمایشی نمایشی است؛ اتصال آنلاین هنوز فعال نیست."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_color_override("font_color", Color(0.42, 0.20, 0.08))
+	content_box.add_child(note)
+
+	var enter_button := Button.new()
+	enter_button.text = "ورود به بازی"
+	enter_button.custom_minimum_size = Vector2(0, 54)
+	enter_button.add_theme_font_size_override("font_size", 22)
+	enter_button.pressed.connect(_enter_selected_server)
+	content_box.add_child(enter_button)
+
+func _add_server_button(parent: VBoxContainer, button_text: String, server_name: String) -> void:
+	var button := Button.new()
+	button.text = button_text
+	button.custom_minimum_size = Vector2(0, 48)
+	button.add_theme_font_size_override("font_size", 18)
+	button.pressed.connect(func(): _select_server(server_name))
+	parent.add_child(button)
+
+func _select_server(server_name: String) -> void:
+	selected_server = server_name
+	server_label.text = "سرور انتخاب‌شده: " + selected_server
+
+func _enter_selected_server() -> void:
+	if lobby_layer:
+		lobby_layer.queue_free()
+		player.set_physics_process(true)
+		status_label.text = "وارد " + selected_server + " شدی!  |  حرکت: WASD  |  پرش: Space"
